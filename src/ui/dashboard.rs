@@ -516,11 +516,25 @@ impl Dashboard {
             log::debug!("Refreshing data...");
 
             // Получаем данные о процессах
-            let backends = Queries::get_backends(&db_conn.client).await?;
+            log::debug!("Getting backends...");
+            let backends = match Queries::get_backends(&db_conn.client).await {
+                Ok(backends) => backends,
+                Err(e) => {
+                    log::error!("Failed to get backends: {}", e);
+                    return Err(format!("Failed to get backends: {}", e).into());
+                }
+            };
             self.backends = backends;
 
             // Получаем статистику БД
-            let db_stats = Queries::get_database_stats(&db_conn.client).await?;
+            log::debug!("Getting database stats...");
+            let db_stats = match Queries::get_database_stats(&db_conn.client).await {
+                Ok(stats) => stats,
+                Err(e) => {
+                    log::error!("Failed to get database stats: {}", e);
+                    return Err(format!("Failed to get database stats: {}", e).into());
+                }
+            };
             self.db_stats = db_stats;
 
             // Обновляем системную информацию

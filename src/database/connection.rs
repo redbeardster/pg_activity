@@ -42,6 +42,10 @@ impl DatabaseConnection {
             params.push(format!("user={}", username));
         }
 
+        if let Some(password) = &config.password {
+            params.push(format!("password={}", password));
+        }
+
         // Если указана полная строка подключения, используем её
         if !config.connection_string.is_empty() {
             return config.connection_string.clone();

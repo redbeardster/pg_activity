@@ -24,10 +24,7 @@ impl Queries {
                 query_start,
                 xact_start,
                 COALESCE(backend_type, '') as backend_type,
-                (
-                    SELECT array_agg(blocking_pid)
-                    FROM pg_blocking_pids(sa.pid) AS blocking_pid
-                ) as blocking_pids
+                ARRAY[]::integer[] as blocking_pids
             FROM pg_stat_activity sa
             WHERE pid <> pg_backend_pid()
             AND state IS NOT NULL
@@ -141,10 +138,10 @@ impl Queries {
         let query = r#"
             SELECT
                 d.datname as name,
-                COALESCE(count(s.*), 0)::integer as connections,
-                COALESCE(count(s.*) FILTER (WHERE s.state = 'active'), 0)::integer as active_connections,
-                COALESCE(count(s.*) FILTER (WHERE s.state = 'idle'), 0)::integer as idle_connections,
-                COALESCE(count(s.*) FILTER (WHERE s.state = 'idle in transaction'), 0)::integer as idle_in_transaction_connections,
+                COALESCE(COUNT(CASE WHEN s.datname IS NOT NULL THEN 1 END), 0)::bigint as connections,
+                COALESCE(COUNT(CASE WHEN s.state = 'active' THEN 1 END), 0)::bigint as active_connections,
+                COALESCE(COUNT(CASE WHEN s.state = 'idle' THEN 1 END), 0)::bigint as idle_connections,
+                COALESCE(COUNT(CASE WHEN s.state = 'idle in transaction' THEN 1 END), 0)::bigint as idle_in_transaction_connections,
                 COALESCE(d.tup_returned, 0)::bigint as tuples_returned,
                 COALESCE(d.tup_fetched, 0)::bigint as tuples_fetched,
                 COALESCE(d.tup_inserted, 0)::bigint as tuples_inserted,
@@ -163,10 +160,10 @@ impl Queries {
         for row in rows {
             stats.push(DatabaseStats {
                 name: row.get(0),
-                connections: row.get(1),
-                active_connections: row.get(2),
-                idle_connections: row.get(3),
-                idle_in_transaction_connections: row.get(4),
+                connections: row.get::<_, i64>(1) as u32,
+                active_connections: row.get::<_, i64>(2) as u32,
+                idle_connections: row.get::<_, i64>(3) as u32,
+                idle_in_transaction_connections: row.get::<_, i64>(4) as u32,
                 tuples_returned: row.get::<_, i64>(5) as u64,
                 tuples_fetched: row.get::<_, i64>(6) as u64,
                 tuples_inserted: row.get::<_, i64>(7) as u64,

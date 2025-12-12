@@ -37,6 +37,10 @@ pub struct Config {
     #[arg(short = 'U', long)]
     pub username: Option<String>,
 
+    /// Database password
+    #[arg(short = 'W', long, env = "PGPASSWORD")]
+    pub password: Option<String>,
+
     /// Refresh interval in seconds
     #[arg(short = 'r', long, default_value = "2")]
     pub refresh: u64,
