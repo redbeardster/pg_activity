@@ -1,0 +1,28 @@
+# Пример конфигурационного файла для pg_activity
+
+# Соединение с БД (переопределяется командной строкой)
+connection_string = "host=localhost dbname=postgres user=postgres"
+
+# Интервал обновления в секундах
+refresh = 2
+
+# Режим обновления: "auto" или "manual"
+mode = "auto"
+
+# Показывать idle процессы
+show_idle = false
+
+# Показывать заблокированные процессы
+show_blocked = true
+
+# Показывать ожидающие процессы
+show_waiting = true
+
+# Формат вывода: "text" или "json"
+output = "text"
+
+# Переносить длинные запросы
+wrap_query = false
+
+# Ширина переноса
+wrap_width = 40

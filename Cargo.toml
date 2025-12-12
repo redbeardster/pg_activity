@@ -1,0 +1,45 @@
+[package]
+name = "pg_activity"
+version = "0.1.0"
+edition = "2021"
+authors = ["Your Name <email@example.com>"]
+description = "A top-like application for PostgreSQL server activity monitoring"
+license = "PostgreSQL"
+repository = "https://github.com/your-username/pg_activity_rs"
+readme = "README.md"
+keywords = ["postgresql", "monitoring", "database", "activity"]
+categories = ["command-line-utilities", "database"]
+
+[[bin]]
+name = "pg_activity"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1.0", features = ["full", "rt-multi-thread", "time", "macros", "signal"] }
+tokio-postgres = "0.7"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.0", features = ["derive", "env", "wrap_help"] }
+crossterm = { version = "0.27", features = ["event-stream"] }
+ratatui = "0.24"
+anyhow = "1.0"
+thiserror = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+regex = "1.0"
+sysinfo = "0.29"
+log = "0.4"
+env_logger = "0.10"
+humantime = "2.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = 'abort'
+
+[profile.dev]
+opt-level = 0
+debug = true
+
+[profile.test]
+opt-level = 0
+debug = true
